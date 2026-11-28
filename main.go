@@ -61,6 +61,23 @@ func main() {
 		IsActive:    true,
 	}
 
+	testProduct := models.Product{
+		Name:        "Яблоки",
+		Description: "Свежие яблоки",
+		Price:       120,
+		Quantity:    30,
+		IsActive:    true,
+	}
+
+	err = storage.CreateProduct(db, &testProduct)
+
+	if err != nil {
+		fmt.Println("Ошибка добавления продукта в БД:", err)
+	} else {
+		fmt.Println("Продукт добавлен в БД:", testProduct.Name)
+		fmt.Println("ID продукта:", testProduct.ID)
+	}
+
 	var stock models.StockManager = &product1
 
 	fmt.Println("Количество молока до поставки:", product1.Quantity)
