@@ -4,11 +4,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sklad_products/database"
 	"sklad_products/models"
 	"sklad_products/storage"
 )
 
 func main() {
+
+	db, err := database.Connect()
+
+	if err != nil {
+		fmt.Println("Ошибка подключения к базе данных:", err)
+		return
+	}
+
+	fmt.Println("База данных успешно подключена:", db != nil)
+
 	category1 := models.Category{
 		ID:          1,
 		Name:        "Молочные продукты",
@@ -45,7 +56,7 @@ func main() {
 
 	fmt.Println("Количество молока до поставки:", product1.Quantity)
 
-	err := stock.AddQuantity(10)
+	err = stock.AddQuantity(10)
 
 	if err != nil {
 		fmt.Println("Ошибка", err)
