@@ -9,3 +9,19 @@ import (
 func CreateProduct(db *gorm.DB, product *models.Product) error {
 	return db.Create(product).Error
 }
+
+func GetProducts(db *gorm.DB) ([]models.Product, error) {
+	var products []models.Product
+
+	err := db.Find(&products).Error
+
+	return products, err
+}
+
+func GetProductByID(db *gorm.DB, id models.ProductID) (models.Product, error) {
+	var product models.Product
+
+	err := db.First(&product, id).Error
+
+	return product, err
+}

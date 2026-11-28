@@ -61,21 +61,24 @@ func main() {
 		IsActive:    true,
 	}
 
-	testProduct := models.Product{
-		Name:        "Яблоки",
-		Description: "Свежие яблоки",
-		Price:       120,
-		Quantity:    30,
-		IsActive:    true,
-	}
-
-	err = storage.CreateProduct(db, &testProduct)
+	dbProducts, err := storage.GetProducts(db)
 
 	if err != nil {
-		fmt.Println("Ошибка добавления продукта в БД:", err)
+		fmt.Println("Ошибка получения продуктов из БД:", err)
 	} else {
-		fmt.Println("Продукт добавлен в БД:", testProduct.Name)
-		fmt.Println("ID продукта:", testProduct.ID)
+		fmt.Println("Продукты из базы данных:")
+
+		for _, product := range dbProducts {
+			fmt.Println(product.ID, product.Name, product.Price)
+		}
+	}
+
+	dbProduct, err := storage.GetProductByID(db, 1)
+
+	if err != nil {
+		fmt.Println("Ошибка поиска продукта в БД:", err)
+	} else {
+		fmt.Println("Найденный продукт в БД:", dbProduct.Name)
 	}
 
 	var stock models.StockManager = &product1
