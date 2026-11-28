@@ -3,6 +3,7 @@ package database
 import (
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"sklad_products/models"
 )
 
 func Connect() (*gorm.DB, error) {
@@ -13,4 +14,8 @@ func Connect() (*gorm.DB, error) {
 	}
 
 	return db, nil
+}
+
+func Migrate(db *gorm.DB) error {
+	return db.AutoMigrate(&models.Category{}, &models.Product{})
 }

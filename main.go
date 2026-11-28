@@ -20,6 +20,15 @@ func main() {
 
 	fmt.Println("База данных успешно подключена:", db != nil)
 
+	err = database.Migrate(db)
+
+	if err != nil {
+		fmt.Println("Ошибка создания таблиц:", err)
+		return
+	}
+
+	fmt.Println("Таблицы успешно созданы")
+
 	category1 := models.Category{
 		ID:          1,
 		Name:        "Молочные продукты",
