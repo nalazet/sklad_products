@@ -112,6 +112,20 @@ func main() {
 		}
 	}
 
+	testCategory := models.Category{
+		Name:        "Фрукты",
+		Description: "Свежие фрукты",
+	}
+
+	err = storage.CreateCategory(db, &testCategory)
+
+	if err != nil {
+		fmt.Println("Ошибка добавления категории в БД:", err)
+	} else {
+		fmt.Println("Категория добавлена в БД:", testCategory.Name)
+		fmt.Println("ID категории:", testCategory.ID)
+	}
+
 	var stock models.StockManager = &product1
 
 	fmt.Println("Количество молока до поставки:", product1.Quantity)
