@@ -91,6 +91,27 @@ func main() {
 		}
 	}
 
+	deleteTest := models.Product{
+		Name:     "Груша",
+		Price:    100,
+		Quantity: 10,
+		IsActive: true,
+	}
+
+	err = storage.CreateProduct(db, &deleteTest)
+
+	if err != nil {
+		fmt.Println("Ошибка создания тестового продукта:", err)
+	} else {
+		err = storage.DeleteProductDB(db, deleteTest.ID)
+
+		if err != nil {
+			fmt.Println("Ошибка уудаления продукта из БД:", err)
+		} else {
+			fmt.Println("Продукт успешно удален из БД")
+		}
+	}
+
 	var stock models.StockManager = &product1
 
 	fmt.Println("Количество молока до поставки:", product1.Quantity)

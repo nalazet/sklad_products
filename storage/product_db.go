@@ -42,3 +42,17 @@ func UpdateProductDB(db *gorm.DB, product models.Product) error {
 
 	return nil
 }
+
+func DeleteProductDB(db *gorm.DB, id models.ProductID) error {
+	result := db.Delete(&models.Product{}, id)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
