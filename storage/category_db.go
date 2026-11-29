@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"errors"
 	"sklad_products/models"
 
 	"gorm.io/gorm"
@@ -44,6 +45,24 @@ func UpdateCategoryDB(db *gorm.DB, category models.Category) error {
 }
 
 func DeleteCategoryDB(db *gorm.DB, id models.CategoryID) error {
+	if id <= 0 {
+		return errors.New("Некорректный ID категории")
+	}
+
+	var count int64
+
+	err := db.Model(&models.Product{}).
+		Where("category_id = ?", id).
+		Count(&count).Error
+
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		return errors.New("Нельзя удалить категорию, в которой есть продукты")
+	}
+
 	result := db.Delete(&models.Category{}, id)
 
 	if result.Error != nil {
