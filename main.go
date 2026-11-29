@@ -112,18 +112,24 @@ func main() {
 		}
 	}
 
-	testCategory := models.Category{
-		Name:        "Фрукты",
-		Description: "Свежие фрукты",
-	}
-
-	err = storage.CreateCategory(db, &testCategory)
+	dbCategories, err := storage.GetCategories(db)
 
 	if err != nil {
-		fmt.Println("Ошибка добавления категории в БД:", err)
+		fmt.Println("Ошибка получения категорий из БД:", err)
 	} else {
-		fmt.Println("Категория добавлена в БД:", testCategory.Name)
-		fmt.Println("ID категории:", testCategory.ID)
+		fmt.Println("Категории из базы данных:")
+
+		for _, category := range dbCategories {
+			fmt.Println(category.ID, category.Name)
+		}
+	}
+
+	dbCategory, err := storage.GetCategoryByID(db, 1)
+
+	if err != nil {
+		fmt.Println("Ошибка поиска категорий в БД:", err)
+	} else {
+		fmt.Println("Найденная категория в БД:", dbCategory.Name)
 	}
 
 	var stock models.StockManager = &product1

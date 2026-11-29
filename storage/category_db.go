@@ -9,3 +9,19 @@ import (
 func CreateCategory(db *gorm.DB, category *models.Category) error {
 	return db.Create(category).Error
 }
+
+func GetCategories(db *gorm.DB) ([]models.Category, error) {
+	var categories []models.Category
+
+	err := db.Find(&categories).Error
+
+	return categories, err
+}
+
+func GetCategoryByID(db *gorm.DB, id models.CategoryID) (models.Category, error) {
+	var category models.Category
+
+	err := db.First(&category, id).Error
+
+	return category, err
+}
