@@ -7,6 +7,12 @@ import (
 )
 
 func CreateProduct(db *gorm.DB, product *models.Product) error {
+	_, err := GetCategoryByID(db, product.CategoryID)
+
+	if err != nil {
+		return err
+	}
+
 	return db.Create(product).Error
 }
 
@@ -27,9 +33,15 @@ func GetProductByID(db *gorm.DB, id models.ProductID) (models.Product, error) {
 }
 
 func UpdateProductDB(db *gorm.DB, product models.Product) error {
+	_, err := GetCategoryByID(db, product.CategoryID)
+
+	if err != nil {
+		return err
+	}
+
 	result := db.Model(&models.Product{}).
 		Where("id = ?", product.ID).
-		Select("*").
+		Select("Name", "Description", "Price", "Quantity", "CategoryID", "IsActive").
 		Updates(product)
 
 	if result.Error != nil {
