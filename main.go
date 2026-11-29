@@ -130,6 +130,17 @@ func main() {
 		fmt.Println("Ошибка поиска категорий в БД:", err)
 	} else {
 		fmt.Println("Найденная категория в БД:", dbCategory.Name)
+
+		dbCategory.Name = "Фрукты и ягоды"
+		dbCategory.Description = "Свежие фрукты и ягоды"
+
+		err = storage.UpdateCategoryDB(db, dbCategory)
+
+		if err != nil {
+			fmt.Println("Ошибка обновления категории в БД:", err)
+		} else {
+			fmt.Println("Категория успешно обновлена в БД")
+		}
 	}
 
 	var stock models.StockManager = &product1

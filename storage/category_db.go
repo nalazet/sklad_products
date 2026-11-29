@@ -25,3 +25,20 @@ func GetCategoryByID(db *gorm.DB, id models.CategoryID) (models.Category, error)
 
 	return category, err
 }
+
+func UpdateCategoryDB(db *gorm.DB, category models.Category) error {
+	result := db.Model(&models.Category{}).
+		Where("id = ?", category.ID).
+		Select("Name", "Description").
+		Updates(category)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
