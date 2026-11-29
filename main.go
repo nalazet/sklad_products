@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sklad_products/database"
 	"sklad_products/storage"
+	"sklad_products/users"
 )
 
 func main() {
@@ -29,6 +30,8 @@ func main() {
 	fmt.Println("Таблицы успешно созданы")
 
 	http.HandleFunc("/", homeHandler)
+
+	http.HandleFunc("/register", users.RegisterHandler(db))
 
 	http.HandleFunc("/products", func(w http.ResponseWriter, r *http.Request) {
 		products, err := storage.GetProducts(db)
