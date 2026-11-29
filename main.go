@@ -302,9 +302,16 @@ func main() {
 	http.HandleFunc("/", homeHandler)
 
 	http.HandleFunc("/products", func(w http.ResponseWriter, r *http.Request) {
+		products, err := storage.GetProducts(db)
+
+		if err != nil {
+			http.Error(w, "Ошибка получения продуктов", http.StatusInternalServerError)
+			return
+		}
+
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
-		err := json.NewEncoder(w).Encode(products)
+		err = json.NewEncoder(w).Encode(products)
 
 		if err != nil {
 			fmt.Println("Ошибка преобразования продуктов в JSON:", err)
@@ -312,9 +319,17 @@ func main() {
 	})
 
 	http.HandleFunc("/categories", func(w http.ResponseWriter, r *http.Request) {
+		categories, err := storage.GetCategories(db)
+
+		if err != nil {
+			http.Error(w, "Ошибка получения категорий", http.StatusInternalServerError)
+			return
+
+		}
+
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 
-		err := json.NewEncoder(w).Encode(categories)
+		err = json.NewEncoder(w).Encode(categories)
 
 		if err != nil {
 			fmt.Println("Ошибка преобразования категорий в JSON:", err)
