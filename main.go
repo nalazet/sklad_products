@@ -143,6 +143,25 @@ func main() {
 		}
 	}
 
+	deleteTestCategory := models.Category{
+		Name:        "Напитки",
+		Description: "Соки и вода",
+	}
+
+	err = storage.CreateCategory(db, &deleteTestCategory)
+
+	if err != nil {
+		fmt.Println("Ошибка создания тестовой категории:", err)
+	} else {
+		err = storage.DeleteCategoryDB(db, deleteTestCategory.ID)
+
+		if err != nil {
+			fmt.Println("Ошибка удаления категории из БД:", err)
+		} else {
+			fmt.Println("Категория успешно удалена из БД")
+		}
+	}
+
 	var stock models.StockManager = &product1
 
 	fmt.Println("Количество молока до поставки:", product1.Quantity)

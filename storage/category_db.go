@@ -42,3 +42,17 @@ func UpdateCategoryDB(db *gorm.DB, category models.Category) error {
 
 	return nil
 }
+
+func DeleteCategoryDB(db *gorm.DB, id models.CategoryID) error {
+	result := db.Delete(&models.Category{}, id)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}
