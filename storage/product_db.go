@@ -25,3 +25,20 @@ func GetProductByID(db *gorm.DB, id models.ProductID) (models.Product, error) {
 
 	return product, err
 }
+
+func UpdateProductDB(db *gorm.DB, product models.Product) error {
+	result := db.Model(&models.Product{}).
+		Where("id = ?", product.ID).
+		Select("*").
+		Updates(product)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+
+	return nil
+}

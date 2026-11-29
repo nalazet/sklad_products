@@ -79,6 +79,16 @@ func main() {
 		fmt.Println("Ошибка поиска продукта в БД:", err)
 	} else {
 		fmt.Println("Найденный продукт в БД:", dbProduct.Name)
+
+		dbProduct.Price = 150
+
+		err = storage.UpdateProductDB(db, dbProduct)
+
+		if err != nil {
+			fmt.Println("Ошибка обновления продукта в БД:", err)
+		} else {
+			fmt.Println("Цена продукта обновлена")
+		}
 	}
 
 	var stock models.StockManager = &product1
