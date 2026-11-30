@@ -3,10 +3,13 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"net/http"
 	"sklad_products/database"
 	"sklad_products/storage"
 	"sklad_products/users"
+
+	"gorm.io/gorm"
 )
 
 func main() {
@@ -29,7 +32,7 @@ func main() {
 
 	fmt.Println("Таблицы успешно созданы")
 
-	http.HandleFunc("/", homeHandler)
+	http.HandleFunc("/", homeHandler(db))
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -78,11 +81,31 @@ func main() {
 	}
 }
 
-func homeHandler(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
-		http.NotFound(w, r)
-		return
-	}
+func homeHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
 
-	http.ServeFile(w, r, "templates/index.html")
+		products, err := storage.GetProducts(db)
+
+		if err != nil {
+			http.Error(w, "Ошибка получения продуктов", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl, err := template.ParseFiles("templates/index.html")
+
+		if err != nil {
+			http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+			return
+		}
+
+		err = tmpl.Execute(w, products)
+
+		if err != nil {
+			fmt.Println("Ошибка отображения страницы:", err)
+		}
+	}
 }

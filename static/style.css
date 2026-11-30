@@ -48,3 +48,19 @@ footer {
     color: #123b29;
     padding: 20px;
 }
+
+table {
+    width: 100%;
+    bolder-collapse: collapse;
+}
+
+th {
+    background-color: #79d9a7;
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #35b573;
+}
