@@ -8,8 +8,8 @@ import (
 )
 
 type RegisterRequest struct {
-	Username string `json: "username"`
-	Password string `json: "password"`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 func RegisterHandler(db *gorm.DB) http.HandlerFunc {
@@ -17,6 +17,7 @@ func RegisterHandler(db *gorm.DB) http.HandlerFunc {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", "POST")
 			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
 		}
 
 		var request RegisterRequest
@@ -27,6 +28,13 @@ func RegisterHandler(db *gorm.DB) http.HandlerFunc {
 
 		if err != nil {
 			http.Error(w, "Некорректные данные", http.StatusBadRequest)
+			return
+		}
+
+		err = RegisterUser(db, request.Username, request.Password)
+
+		if err != nil {
+			http.Error(w, "Не удалось зарегистрировать пользователя", http.StatusBadRequest)
 			return
 		}
 
