@@ -34,6 +34,7 @@ func main() {
 	fmt.Println("Таблицы успешно созданы")
 
 	http.HandleFunc("/", homeHandler(db))
+	http.HandleFunc("/admin", adminHandler(db))
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -137,6 +138,30 @@ func homeHandler(db *gorm.DB) http.HandlerFunc {
 		}
 
 		err = tmpl.Execute(w, productViews)
+
+		if err != nil {
+			fmt.Println("Ошибка отображения страницы:", err)
+		}
+	}
+}
+
+func adminHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		products, err := storage.GetProducts(db)
+
+		if err != nil {
+			http.Error(w, "Ошибка получения продуктов", http.StatusInternalServerError)
+			return
+		}
+
+		tmpl, err := template.ParseFiles("templates/admin.html")
+
+		if err != nil {
+			http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+			return
+		}
+
+		err = tmpl.Execute(w, products)
 
 		if err != nil {
 			fmt.Println("Ошибка отображения страницы:", err)

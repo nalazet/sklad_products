@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Администратор</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Склад продуктов</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/admin">Администратор</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Администратор</h2>
+        <p>Управление продуктами и категориями склада.</p>
+
+        <h2>Управление продуктами</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Цена</th>
+                <th>Количество</th>
+            </tr>
+            {{range .}}
+            <tr>
+               <td>{{.ID}}</td>
+                <td>{{.Name}}</td>
+                <td>{{.Description}}</td>
+                <td>{{.Price}} руб.</td>
+                <td>{{.Quantity}}</td> 
+            </tr>
+            {{else}}
+            <tr>
+             <td colspan="5">Продуктов пока нет</td>  
+            </tr>
+            {{end}}
+        </table>
+    </main>
+
+    <footer>
+        <p>Склад продуктов — 2026</p>
+    </footer>
+</body>
+</html>    
