@@ -23,15 +23,17 @@
                 <tr>
                     <th>Название</th>
                     <th>Описание</th>
+                    <th>Категория</th>
                     <th>Цена</th>
                     <th>Количество</th>
                 </tr>
                 {{range .}}
                 <tr>
-                    <td>{{.Name}}</td>
-                    <td>{{.Description}}</td>
-                    <td>{{.Price}} руб.</td>
-                    <td>{{.Quantity}}</td>
+                    <td>{{.Product.Name}}</td>
+                    <td>{{.Product.Description}}</td>
+                    <td>{{.CategoryName}}</td>
+                    <td>{{.Product.Price}} руб.</td>
+                    <td>{{.Product.Quantity}}</td>
                 </tr>
                 {{else}}
                 <tr>
