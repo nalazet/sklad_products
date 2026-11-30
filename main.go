@@ -30,8 +30,8 @@ func main() {
 	fmt.Println("Таблицы успешно созданы")
 
 	http.HandleFunc("/", homeHandler)
-
 	http.HandleFunc("/register", users.RegisterHandler(db))
+	http.HandleFunc("/login", users.LoginHandler(db))
 
 	http.HandleFunc("/products", func(w http.ResponseWriter, r *http.Request) {
 		products, err := storage.GetProducts(db)
