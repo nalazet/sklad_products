@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strconv"
+	"strings"
+
 	"sklad_products/database"
 	"sklad_products/models"
 	"sklad_products/storage"
@@ -35,6 +38,7 @@ func main() {
 
 	http.HandleFunc("/", homeHandler(db))
 	http.HandleFunc("/admin", adminHandler(db))
+	http.HandleFunc("/admin/products/create", createProductHandler(db))
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -166,5 +170,61 @@ func adminHandler(db *gorm.DB) http.HandlerFunc {
 		if err != nil {
 			fmt.Println("Ошибка отображения страницы:", err)
 		}
+	}
+}
+
+func createProductHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
+		}
+
+		name := strings.TrimSpace(r.FormValue("name"))
+		description := r.FormValue("description")
+
+		price, err := strconv.Atoi(r.FormValue("price"))
+
+		if err != nil || price <= 0 {
+			http.Error(w, "Некорректная цена", http.StatusBadRequest)
+			return
+		}
+
+		quantity, err := strconv.Atoi(r.FormValue("quantity"))
+
+		if err != nil || quantity < 0 {
+			http.Error(w, "Некорректное количество", http.StatusBadRequest)
+			return
+		}
+
+		categoryID, err := strconv.Atoi(r.FormValue("category_id"))
+
+		if err != nil || categoryID <= 0 {
+			http.Error(w, "Некорректный ID категории", http.StatusBadRequest)
+			return
+		}
+
+		if name == "" {
+			http.Error(w, "Название не может быть пустым", http.StatusBadRequest)
+			return
+		}
+
+		product := models.Product{
+			Name:        name,
+			Description: description,
+			Price:       price,
+			Quantity:    quantity,
+			CategoryID:  categoryID,
+			IsActive:    r.FormValue("is_active") == "on",
+		}
+
+		err = storage.CreateProduct(db, &product)
+
+		if err != nil {
+			http.Error(w, "Ошибка добавления продукта", http.StatusBadRequest)
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
 	}
 }

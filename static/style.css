@@ -64,3 +64,38 @@ td {
     padding: 12px;
     border-bottom: 1px solid #35b573;
 }
+
+form {
+    background-color: #f4f6f4;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #79d9a7;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    background-color: #35b573;
+    color: #123b29;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1cac78;
+}

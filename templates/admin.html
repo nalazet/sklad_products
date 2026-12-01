@@ -20,6 +20,31 @@
 
         <h2>Управление продуктами</h2>
 
+        <h3>Добавление продукта</h3>
+        <form action="/admin/products/create" method="POST">
+            <label>Название:</label>
+            <input type="text" name="name" required>
+
+            <label>Описание:</label>
+            <input type="text" name="description">
+
+            <label>Цена:</label>
+            <input type="number" name="price" min="1" required>
+
+            <label>Количество:</label>
+            <input type="number" name="quantity" min="0" required>
+
+            <label>ID категории:</label>
+            <input type="number" name="category_id" min="1" required>
+
+            <label>
+                <input type="checkbox" name="is_active" checked>
+                Товар доступен
+            </label>
+
+            <button  type="submit">Добавить продукт</button>
+        </form>
+
         <table>
             <tr>
                 <th>ID</th>
