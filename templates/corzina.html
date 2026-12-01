@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <title>Корзина</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
 
     <header>
         <h1>Склад продуктов</h1>
         <nav>
             <a href="/">Главная</a>
-            <a href="/cart">Корзина</a>
+            <a href="/corzina">Корзина</a>
             <span>Вы вошли как {{.Username}}</span>
 
             <form action="/logout" method="POST" class="logout-form">
@@ -22,6 +24,10 @@
 
     <main>
         <h2>Корзина покупателя</h2>
+
+        {{if .Success}}
+        <p class="success-message">Заказ успешно оформлен!</p>
+        {{end}}
 
         {{if .Items}}
 
@@ -41,7 +47,7 @@
                 <td>{{.Item.Quantity}} {{.Product.Unit}}</td>
                 <td>{{.Sum}} руб.</td>
                 <td>
-                    <form action="/cart/delete" method="POST" class="delete-form">
+                    <form action="/corzina/delete" method="POST" class="delete-form">
                         <input type="hidden" name="item_id" value="{{.Item.ID}}">
                         <button type="submit">Удалить</button>
                     </form>
@@ -52,8 +58,12 @@
 
         <h3>Итого: {{.Total}} руб.</h3>
 
+        <form action="/corzina/checkout" method="POST">
+            <button type="submit">Оформить заказ</button>
+        </form>
+
         {{else}}
-            <p>Ваша корзина пока пуста.</p>
+        <p>Ваша корзина пока пуста.</p>
         {{end}}
 
         <a href="/">Продолжить покупки</a>
@@ -64,4 +74,5 @@
     </footer>
 
 </body>
+
 </html>

@@ -171,3 +171,10 @@ td a:hover {
     padding: 8px 12px;
     margin-top: 5px;
 }
+
+.success-message {
+    background-color: #79d9a7;
+    color: #123b29;
+    padding: 15px;
+    border-radius: 5px;
+}

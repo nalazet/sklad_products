@@ -77,3 +77,40 @@ func DeleteCartItem(db *gorm.DB, userID models.UserID, itemID int) error {
 
 	return nil
 }
+
+func CheckoutCart(db *gorm.DB, userID models.UserID) error {
+	if userID <= 0 {
+		return errors.New("Некорректный ID пользователя")
+	}
+
+	return db.Transaction(func(tx *gorm.DB) error {
+		items, err := GetCartItems(tx, userID)
+		if err != nil {
+			return err
+		}
+
+		if len(items) == 0 {
+			return errors.New("Корзина пуста")
+		}
+
+		for _, item := range items {
+			product, err := GetProductByID(tx, item.ProductID)
+			if err != nil {
+				return err
+			}
+
+			err = product.RemoveQuantity(item.Quantity)
+			if err != nil {
+				return err
+			}
+
+			err = UpdateProductDB(tx, product)
+			if err != nil {
+				return err
+			}
+		}
+
+		return tx.Where("user_id = ?", userID).
+			Delete(&models.CartItem{}).Error
+	})
+}

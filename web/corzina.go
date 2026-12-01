@@ -23,6 +23,7 @@ type CartView struct {
 	Items    []CartItemView
 	Total    int
 	Username string
+	Success  bool
 }
 
 func AddToCartHandler(db *gorm.DB) http.HandlerFunc {
@@ -107,6 +108,7 @@ func CartHandler(db *gorm.DB) http.HandlerFunc {
 			Items:    itemViews,
 			Total:    total,
 			Username: user.Username,
+			Success:  r.URL.Query().Get("success") == "1",
 		}
 
 		tmpl, err := template.ParseFiles("templates/corzina.html")
@@ -148,6 +150,31 @@ func DeleteCartItemHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
-		http.Redirect(w, r, "/cart", http.StatusSeeOther)
+		http.Redirect(w, r, "/corzina", http.StatusSeeOther)
+	}
+}
+
+func CheckoutHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
+		}
+
+		user, isLoggedIn := users.GetAuthUser(db, r)
+
+		if !isLoggedIn {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+
+		err := storage.CheckoutCart(db, user.ID)
+		if err != nil {
+			fmt.Println("Ошибка оформления заказа:", err)
+			http.Error(w, "Не удалось оформить заказ. Проверьте наличие продуктов на складе.", http.StatusBadRequest)
+			return
+		}
+
+		http.Redirect(w, r, "/corzina?success=1", http.StatusSeeOther)
 	}
 }

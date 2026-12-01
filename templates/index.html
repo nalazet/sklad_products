@@ -13,7 +13,7 @@
         <nav>
             <a href="/">Главная</a>
             {{if .IsLoggedIn}}
-            <a href="/cart">Корзина</a>
+            <a href="/corzina">Корзина</a>
             {{if .IsAdmin}}
             <a href="/admin">Администратор</a>
             {{end}}
@@ -65,7 +65,7 @@
                 <td>
                     {{if and .Product.IsActive (gt .Product.Quantity 0)}}
 
-                    <form action="/cart/add" method="POST" class="cart-form">
+                    <form action="/corzina/add" method="POST" class="cart-form">
 
                         <input type="hidden" name="product_id" value="{{.Product.ID}}">
 
