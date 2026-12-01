@@ -32,7 +32,6 @@
             <input type="number" name="price" min="1" required>
 
             <label>Количество:</label>
-            <th>Действия</th>
             <input type="number" name="quantity" min="0" required>
 
             <label>ID категории:</label>
@@ -64,6 +63,9 @@
                 <td>{{.Quantity}}</td> 
                 <td>
                     <a href ="/admin/products/edit?id={{.ID}}">Редактировать</a>
+                    <form action="/admin/products/delete?id={{.ID}}" method="POST" class="delete-form">
+                        <button type="submit">Удалить</button>
+                    </form>
                 </td>
             </tr>
             {{else}}

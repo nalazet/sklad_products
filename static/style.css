@@ -108,3 +108,21 @@ td a {
 td a:hover {
     text-decoration: underline;
 }
+
+.delete-form {
+    display: inline;
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+.delete-form button {
+    border: #337459;
+    color: #ffffff;
+    padding: 8px 12px;
+    margin: 0;
+}
+
+.delete-form button:hover {
+    border: #184f35;
+}
