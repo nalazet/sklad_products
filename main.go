@@ -43,6 +43,10 @@ func main() {
 	http.HandleFunc("/admin/categories/edit", users.RequireAdmin(db, web.EditCategoryHandler(db)))
 	http.HandleFunc("/admin/categories/delete", users.RequireAdmin(db, web.DeleteCategoryHandler(db)))
 
+	http.HandleFunc("/cart", web.CartHandler(db))
+	http.HandleFunc("/cart/add", web.AddToCartHandler(db))
+	http.HandleFunc("/cart/delete", web.DeleteCartItemHandler(db))
+
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	http.HandleFunc("/register", users.RegisterHandler(db))
