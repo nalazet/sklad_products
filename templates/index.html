@@ -30,14 +30,16 @@
             <p>Здесь вы сможете ознакомиться с продуктами нашего склада.</p>
 
             <h2>Каталог продуктов</h2>
+            <p>В каталоге указаны цены за единицу измерения и доступные остатки продуктов на складе.</p>
 
             <table>
                 <tr>
                     <th>Название</th>
                     <th>Описание</th>
                     <th>Категория</th>
-                    <th>Цена</th>
-                    <th>Количество</th>
+                    <th>Цена за единицу</th>
+                    <th>Остаток на складе</th>
+                    <th>Наличие</th>
                 </tr>
                 {{range .Products}}
                 <tr>
@@ -46,6 +48,13 @@
                     <td>{{.CategoryName}}</td>
                     <td>{{.Product.Price}} руб. / {{.Product.Unit}}</td>
                     <td>{{.Product.Quantity}} {{.Product.Unit}}</td>
+                    <td>
+                        {{if and .Product.IsActive (gt .Product.Quantity 0)}}
+                            <span class="available">В наличии</span>
+                        {{else}}
+                            <span class="unavailable">Нет в наличии</span>
+                        {{end}}
+                    </td>
                 </tr>
                 {{else}}
                 <tr>

@@ -147,3 +147,11 @@ td a:hover {
 .logout-form button:hover {
     color: #ffffff;
 }
+
+.available {
+    color: #16804a;
+}
+
+.unavailable {
+    color: #c0392b;
+}
