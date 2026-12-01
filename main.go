@@ -254,6 +254,11 @@ func createProductHandler(db *gorm.DB) http.HandlerFunc {
 	}
 }
 
+type ProductEditView struct {
+	Product    models.Product
+	Categories []models.Category
+}
+
 func editProductHandler(db *gorm.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, err := strconv.Atoi(r.URL.Query().Get("id"))
@@ -271,6 +276,15 @@ func editProductHandler(db *gorm.DB) http.HandlerFunc {
 		}
 
 		if r.Method == http.MethodGet {
+			categories, err := storage.GetCategories(db)
+			if err != nil {
+				http.Error(w, "Ошибка получения категорий", http.StatusInternalServerError)
+				return
+			}
+			data := ProductEditView{
+				Product:    product,
+				Categories: categories,
+			}
 			tmpl, err := template.ParseFiles("templates/product_edit.html")
 
 			if err != nil {
@@ -278,7 +292,7 @@ func editProductHandler(db *gorm.DB) http.HandlerFunc {
 				return
 			}
 
-			err = tmpl.Execute(w, product)
+			err = tmpl.Execute(w, data)
 
 			if err != nil {
 				fmt.Println("Ошибка отображения страницы:", err)

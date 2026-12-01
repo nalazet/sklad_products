@@ -34,8 +34,16 @@
             <label>Количество:</label>
             <input type="number" name="quantity" min="0" required>
 
-            <label>ID категории:</label>
-            <input type="number" name="category_id" min="1" required>
+            <label>Категория:</label>
+
+            <select name="category_id" required>
+                <option value="">Выберите категорию</option>
+
+                {{range.Categories}}
+                <option value="{{.ID}}">{{.Name}}</option>
+                {{end}}
+            </select>
+            
 
             <label>
                 <input type="checkbox" name="is_active" checked>

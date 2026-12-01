@@ -17,25 +17,32 @@
     <main>
         <h2>Редактирование продукта</h2>
 
-         <form action="/admin/products/edit?id={{.ID}}" method="POST">
+         <form action="/admin/products/edit?id={{.Product.ID}}" method="POST">
 
             <label>Название:</label>
-            <input type="text" name="name" value="{{.Name}}" required>
+            <input type="text" name="name" value="{{.Product.Name}}" required>
 
             <label>Описание:</label>
-            <input type="text" name="description" value="{{.Description}}">
+            <input type="text" name="description" value="{{.Product.Description}}">
 
             <label>Цена:</label>
-            <input type="number" name="price" value="{{.Price}}" min="1" required>
+            <input type="number" name="price" value="{{.Product.Price}}" min="1" required>
 
             <label>Количество:</label>
-            <input type="number" name="quantity" value="{{.Quantity}}" min="0" required>
+            <input type="number" name="quantity" value="{{.Product.Quantity}}" min="0" required>
 
-            <label>ID категории:</label>
-            <input type="number" name="category_id" value="{{.CategoryID}}" min="1" required>
+            <label>Категория:</label>
+            <select name="category_id" required>
+                <option value="">Выберите категорию</option>
+                {{range .Categories}}
+                <option value="{{.ID}}" {{if eq .ID $.Product.CategoryID}}selected{{end}}>
+                    {{.Name}}
+                </option>
+                {{end}}
+            </select>
 
             <label>
-                <input type="checkbox" name="is_active" {{if .IsActive}}checked{{end}}>
+                <input type="checkbox" name="is_active" {{if .Product.IsActive}}checked{{end}}>
                 Товар доступен
             </label>
 
