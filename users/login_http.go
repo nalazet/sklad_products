@@ -1,7 +1,6 @@
 package users
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -9,31 +8,33 @@ import (
 	"gorm.io/gorm"
 )
 
-type LoginRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
-}
-
 func LoginHandler(db *gorm.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+
+		if r.Method == http.MethodGet {
+			http.ServeFile(w, r, "templates/login.html")
+			return
+		}
+
 		if r.Method != http.MethodPost {
-			w.Header().Set("Allow", "POST")
+			w.Header().Set("Allow", "GET, POST")
 			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
 			return
 		}
 
-		var request LoginRequest
-
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
 
-		err := json.NewDecoder(r.Body).Decode(&request)
+		err := r.ParseForm()
 
 		if err != nil {
 			http.Error(w, "Некорректные данные", http.StatusBadRequest)
 			return
 		}
 
-		user, err := LoginUser(db, request.Username, request.Password)
+		username := r.PostFormValue("username")
+		password := r.PostFormValue("password")
+
+		user, err := LoginUser(db, username, password)
 
 		if err != nil {
 			fmt.Println("Ошибка входа:", err)
@@ -48,16 +49,22 @@ func LoginHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
+		oldCookie, err := r.Cookie("session_id")
+
+		if err == nil {
+			DeleteSession(oldCookie.Value)
+		}
+
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session_id",
 			Value:    sessionID,
 			Path:     "/",
 			HttpOnly: true,
+			Secure:   r.TLS != nil,
 			SameSite: http.SameSiteLaxMode,
 			MaxAge:   int((24 * time.Hour).Seconds()),
 		})
 
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		json.NewEncoder(w).Encode(user)
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
 }
