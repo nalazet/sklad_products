@@ -1,71 +1,101 @@
 <!DOCTYPE html>
 <html lang="ru">
-    <head>
-        <meta charset="UTF-8">
-        <title>Склад продуктов</title>
-        <link rel="stylesheet" href="/static/style.css">
-    </head>
-    <body>
-        <header>
-            <h1>Склад продуктов</h1>
-            <nav>
-                <a href="/">Главная</a>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Склад продуктов</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Склад продуктов</h1>
+        <nav>
+            <a href="/">Главная</a>
+            {{if .IsLoggedIn}}
+            <a href="/cart">Корзина</a>
+            {{if .IsAdmin}}
+            <a href="/admin">Администратор</a>
+            {{end}}
+            <span>Вы вошли как {{.User.Username}}</span>
+            <form action="/logout" method="POST" class="logout-form">
+                <button type="submit">Выйти</button>
+            </form>
+            {{else}}
+            <a href="/login">Войти</a>
+            <a href="/register">Зарегистрироваться</a>
+            {{end}}
+        </nav>
+    </header>
+
+    <main>
+        <h2>Добро пожаловать!</h2>
+        <p>Здесь вы сможете ознакомиться с продуктами нашего склада.</p>
+
+        <h2>Каталог продуктов</h2>
+        <p>В каталоге указаны цены за единицу измерения и доступные остатки продуктов на складе.</p>
+
+        <table>
+            <tr>
+                <th>Название</th>
+                <th>Описание</th>
+                <th>Категория</th>
+                <th>Цена за единицу</th>
+                <th>Остаток на складе</th>
+                <th>Наличие</th>
                 {{if .IsLoggedIn}}
-                {{if .IsAdmin}}
-                <a href="/admin">Администратор</a>
+                <th>Покупка</th>
                 {{end}}
-                <span>Вы вошли как {{.User.Username}}</span>
-                <form action="/logout" method="POST" class="logout-form">
-                    <button type="submit">Выйти</button>
-                </form>
-                {{else}}
-                <a href="/login">Войти</a>
-                <a href="/register">Зарегистрироваться</a>
+            </tr>
+            {{range .Products}}
+            <tr>
+                <td>{{.Product.Name}}</td>
+                <td>{{.Product.Description}}</td>
+                <td>{{.CategoryName}}</td>
+                <td>{{.Product.Price}} руб. / {{.Product.Unit}}</td>
+                <td>{{.Product.Quantity}} {{.Product.Unit}}</td>
+                <td>
+                    {{if and .Product.IsActive (gt .Product.Quantity 0)}}
+                    <span class="available">В наличии</span>
+                    {{else}}
+                    <span class="unavailable">Нет в наличии</span>
+                    {{end}}
+                </td>
+                {{if $.IsLoggedIn}}
+                <td>
+                    {{if and .Product.IsActive (gt .Product.Quantity 0)}}
+
+                    <form action="/cart/add" method="POST" class="cart-form">
+
+                        <input type="hidden" name="product_id" value="{{.Product.ID}}">
+
+                        <input type="number" name="quantity" min="1" max="{{.Product.Quantity}}" value="1" required>
+
+                        <span>{{.Product.Unit}}</span>
+
+                        <button type="submit">В корзину</button>
+
+                    </form>
+
+                    {{else}}
+                    <span class="unavailable">Недоступно</span>
+                    {{end}}
+                </td>
                 {{end}}
-            </nav>
-        </header>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="{{if $.IsLoggedIn}}7{{else}}6{{end}}">
+                    Продуктов пока нет
+                </td>
+            </tr>
+            {{end}}
+        </table>
+    </main>
 
-        <main>
-            <h2>Добро пожаловать!</h2>
-            <p>Здесь вы сможете ознакомиться с продуктами нашего склада.</p>
+    <footer>
+        <p>Склад продуктов — 2026</p>
+    </footer>
+</body>
 
-            <h2>Каталог продуктов</h2>
-            <p>В каталоге указаны цены за единицу измерения и доступные остатки продуктов на складе.</p>
-
-            <table>
-                <tr>
-                    <th>Название</th>
-                    <th>Описание</th>
-                    <th>Категория</th>
-                    <th>Цена за единицу</th>
-                    <th>Остаток на складе</th>
-                    <th>Наличие</th>
-                </tr>
-                {{range .Products}}
-                <tr>
-                    <td>{{.Product.Name}}</td>
-                    <td>{{.Product.Description}}</td>
-                    <td>{{.CategoryName}}</td>
-                    <td>{{.Product.Price}} руб. / {{.Product.Unit}}</td>
-                    <td>{{.Product.Quantity}} {{.Product.Unit}}</td>
-                    <td>
-                        {{if and .Product.IsActive (gt .Product.Quantity 0)}}
-                            <span class="available">В наличии</span>
-                        {{else}}
-                            <span class="unavailable">Нет в наличии</span>
-                        {{end}}
-                    </td>
-                </tr>
-                {{else}}
-                <tr>
-                    <td colspan="4">Продуктов пока нет</td>
-                </tr>
-                {{end}}
-            </table>
-        </main>
-
-        <footer>
-            <p>Склад продуктов — 2026</p>
-        </footer>
-    </body>
 </html>

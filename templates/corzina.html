@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Склад продуктов</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/cart">Корзина</a>
+            <span>Вы вошли как {{.Username}}</span>
+
+            <form action="/logout" method="POST" class="logout-form">
+                <button type="submit">Выйти</button>
+            </form>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Корзина покупателя</h2>
+
+        {{if .Items}}
+
+        <table>
+            <tr>
+                <th>Название</th>
+                <th>Цена за единицу</th>
+                <th>Количество</th>
+                <th>Стоимость</th>
+                <th>Действия</th>
+            </tr>
+
+            {{range .Items}}
+            <tr>
+                <td>{{.Product.Name}}</td>
+                <td>{{.Product.Price}} руб. / {{.Product.Unit}}</td>
+                <td>{{.Item.Quantity}} {{.Product.Unit}}</td>
+                <td>{{.Sum}} руб.</td>
+                <td>
+                    <form action="/cart/delete" method="POST" class="delete-form">
+                        <input type="hidden" name="item_id" value="{{.Item.ID}}">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </table>
+
+        <h3>Итого: {{.Total}} руб.</h3>
+
+        {{else}}
+            <p>Ваша корзина пока пуста.</p>
+        {{end}}
+
+        <a href="/">Продолжить покупки</a>
+    </main>
+
+    <footer>
+        Склад продуктов — 2026
+    </footer>
+
+</body>
+</html>
