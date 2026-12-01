@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -39,6 +40,22 @@ func LoginHandler(db *gorm.DB) http.HandlerFunc {
 			http.Error(w, "Не удалось войти в аккаунт", http.StatusUnauthorized)
 			return
 		}
+
+		sessionID, err := CreateSession(user.ID)
+
+		if err != nil {
+			http.Error(w, "Ошибка создания сессии", http.StatusInternalServerError)
+			return
+		}
+
+		http.SetCookie(w, &http.Cookie{
+			Name:     "session_id",
+			Value:    sessionID,
+			Path:     "/",
+			HttpOnly: true,
+			SameSite: http.SameSiteLaxMode,
+			MaxAge:   int((24 * time.Hour).Seconds()),
+		})
 
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		json.NewEncoder(w).Encode(user)
