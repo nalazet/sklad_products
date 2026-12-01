@@ -38,11 +38,15 @@ func main() {
 
 	http.HandleFunc("/", homeHandler(db))
 	http.HandleFunc("/admin", adminHandler(db))
+
 	http.HandleFunc("/admin/products/create", createProductHandler(db))
 	http.HandleFunc("/admin/products/edit", editProductHandler(db))
 	http.HandleFunc("/admin/products/delete", deleteProductHandler(db))
+
 	http.HandleFunc("/admin/categories/create", createCategoryHandler(db))
 	http.HandleFunc("/admin/categories/edit", editCategoryHandler(db))
+	http.HandleFunc("/admin/categories/delete", deleteCategoryHandler(db))
+
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -443,6 +447,31 @@ func editCategoryHandler(db *gorm.DB) http.HandlerFunc {
 
 		if err != nil {
 			http.Error(w, "Ошибка редактирования категории", http.StatusBadRequest)
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}
+
+func deleteCategoryHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
+		}
+
+		id, err := strconv.Atoi(r.URL.Query().Get("id"))
+
+		if err != nil || id <= 0 {
+			http.Error(w, "Некорректный ID категории", http.StatusBadRequest)
+			return
+		}
+
+		err = storage.DeleteCategoryDB(db, id)
+
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 

@@ -104,6 +104,10 @@
                 <td>{{.Description}}</td>
             <td>
                 <a href="/admin/categories/edit?id={{.ID}}">Редактировать</a>
+
+                <form action="/admin/categories/delete?id={{.ID}}" method="POST" class="delete-form">
+                    <button type="submit">Удалить</button>
+                </form>
             </td>
             </tr>
             {{else}}
