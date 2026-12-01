@@ -49,11 +49,19 @@ func CreateProductHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
+		unit := r.FormValue("unit")
+
+		if !isValidUnit(unit) {
+			http.Error(w, "Некорректная единица измерения", http.StatusBadRequest)
+			return
+		}
+
 		product := models.Product{
 			Name:        name,
 			Description: description,
 			Price:       price,
 			Quantity:    quantity,
+			Unit:        unit,
 			CategoryID:  categoryID,
 			IsActive:    r.FormValue("is_active") == "on",
 		}
@@ -150,10 +158,18 @@ func EditProductHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
+		unit := r.FormValue("unit")
+
+		if !isValidUnit(unit) {
+			http.Error(w, "Некорректная единица измерения", http.StatusBadRequest)
+			return
+		}
+
 		product.Name = name
 		product.Description = description
 		product.Price = price
 		product.Quantity = quantity
+		product.Unit = unit
 		product.CategoryID = categoryID
 		product.IsActive = r.FormValue("is_active") == "on"
 
@@ -190,5 +206,14 @@ func DeleteProductHandler(db *gorm.DB) http.HandlerFunc {
 		}
 
 		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}
+
+func isValidUnit(unit string) bool {
+	switch unit {
+	case "шт.", "г", "кг", "мл", "л", "уп.":
+		return true
+	default:
+		return false
 	}
 }

@@ -34,6 +34,18 @@
             <label>Количество:</label>
             <input type="number" name="quantity" min="0" required>
 
+            <label>Единица измерения</label>
+            
+            <select name="unit" required>
+                <option value="">Выберите единицу измерения</option>
+                <option value="шт.">Штуки</option>
+                <option value="г">Граммы</option>
+                <option value="кг">Килограммы</option>
+                <option value="мл">Миллилитры</option>
+                <option value="л">Литры</option>
+                <option value="уп.">Упаковки</option>
+            </select>
+
             <label>Категория:</label>
 
             <select name="category_id" required>
@@ -68,7 +80,7 @@
                 <td>{{.Name}}</td>
                 <td>{{.Description}}</td>
                 <td>{{.Price}} руб.</td>
-                <td>{{.Quantity}}</td> 
+                <td>{{.Quantity}} {{.Unit}}</td>
                 <td>
                     <a href ="/admin/products/edit?id={{.ID}}">Редактировать</a>
                     <form action="/admin/products/delete?id={{.ID}}" method="POST" class="delete-form">

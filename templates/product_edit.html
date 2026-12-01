@@ -31,6 +31,18 @@
             <label>Количество:</label>
             <input type="number" name="quantity" value="{{.Product.Quantity}}" min="0" required>
 
+            <label>Единица измерения</label>
+            <select name="unit" required>
+
+                <option value="">Выберите единицу измерения</option>
+                <option value="шт." {{if eq .Product.Unit "шт."}}selected{{end}}>Штуки</option>
+                <option value="г" {{if eq .Product.Unit "г"}}selected{{end}}>Граммы</option>
+                <option value="кг" {{if eq .Product.Unit "кг"}}selected{{end}}>Килограммы</option>
+                <option value="мл" {{if eq .Product.Unit "мл"}}selected{{end}}>Миллилитры</option>
+                <option value="л" {{if eq .Product.Unit "л"}}selected{{end}}>Литры</option>
+                <option value="уп." {{if eq .Product.Unit "уп."}}selected{{end}}>Упаковки</option>
+            </select>
+
             <label>Категория:</label>
             <select name="category_id" required>
                 <option value="">Выберите категорию</option>

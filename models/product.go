@@ -10,6 +10,7 @@ type Product struct {
 	Description string
 	Price       int
 	Quantity    int
+	Unit        string
 	CategoryID  CategoryID
 	IsActive    bool
 }

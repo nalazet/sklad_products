@@ -44,8 +44,8 @@
                     <td>{{.Product.Name}}</td>
                     <td>{{.Product.Description}}</td>
                     <td>{{.CategoryName}}</td>
-                    <td>{{.Product.Price}} руб.</td>
-                    <td>{{.Product.Quantity}}</td>
+                    <td>{{.Product.Price}} руб. / {{.Product.Unit}}</td>
+                    <td>{{.Product.Quantity}} {{.Product.Unit}}</td>
                 </tr>
                 {{else}}
                 <tr>

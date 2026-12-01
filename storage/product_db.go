@@ -41,7 +41,7 @@ func UpdateProductDB(db *gorm.DB, product models.Product) error {
 
 	result := db.Model(&models.Product{}).
 		Where("id = ?", product.ID).
-		Select("Name", "Description", "Price", "Quantity", "CategoryID", "IsActive").
+		Select("Name", "Description", "Price", "Quantity", "Unit", "CategoryID", "IsActive").
 		Updates(product)
 
 	if result.Error != nil {
