@@ -33,15 +33,15 @@ func main() {
 
 	http.HandleFunc("/", web.HomeHandler(db))
 
-	http.HandleFunc("/admin", web.AdminHandler(db))
+	http.HandleFunc("/admin", users.RequireAdmin(db, web.AdminHandler(db)))
 
-	http.HandleFunc("/admin/products/create", web.CreateProductHandler(db))
-	http.HandleFunc("/admin/products/edit", web.EditProductHandler(db))
-	http.HandleFunc("/admin/products/delete", web.DeleteProductHandler(db))
+	http.HandleFunc("/admin/products/create", users.RequireAdmin(db, web.CreateProductHandler(db)))
+	http.HandleFunc("/admin/products/edit", users.RequireAdmin(db, web.EditProductHandler(db)))
+	http.HandleFunc("/admin/products/delete", users.RequireAdmin(db, web.DeleteProductHandler(db)))
 
-	http.HandleFunc("/admin/categories/create", web.CreateCategoryHandler(db))
-	http.HandleFunc("/admin/categories/edit", web.EditCategoryHandler(db))
-	http.HandleFunc("/admin/categories/delete", web.DeleteCategoryHandler(db))
+	http.HandleFunc("/admin/categories/create", users.RequireAdmin(db, web.CreateCategoryHandler(db)))
+	http.HandleFunc("/admin/categories/edit", users.RequireAdmin(db, web.EditCategoryHandler(db)))
+	http.HandleFunc("/admin/categories/delete", users.RequireAdmin(db, web.DeleteCategoryHandler(db)))
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
@@ -86,7 +86,7 @@ func main() {
 
 	fmt.Println("Сервер запущен: http://localhost:8080")
 
-	err = http.ListenAndServe(":8080", nil)
+	err = http.ListenAndServe("localhost:8080", nil)
 
 	if err != nil {
 		fmt.Println("Ошибка запуска сервера:", err)
