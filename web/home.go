@@ -7,6 +7,7 @@ import (
 
 	"sklad_products/models"
 	"sklad_products/storage"
+	"sklad_products/users"
 
 	"gorm.io/gorm"
 )
@@ -14,6 +15,13 @@ import (
 type ProductView struct {
 	Product      models.Product
 	CategoryName string
+}
+
+type HomeView struct {
+	Products   []ProductView
+	User       models.User
+	IsLoggedIn bool
+	IsAdmin    bool
 }
 
 func HomeHandler(db *gorm.DB) http.HandlerFunc {
@@ -58,6 +66,15 @@ func HomeHandler(db *gorm.DB) http.HandlerFunc {
 			})
 		}
 
+		user, isLoggedIn := users.GetAuthUser(db, r)
+
+		data := HomeView{
+			Products:   productViews,
+			User:       user,
+			IsLoggedIn: isLoggedIn,
+			IsAdmin:    isLoggedIn && user.Role == "admin",
+		}
+
 		tmpl, err := template.ParseFiles("templates/index.html")
 
 		if err != nil {
@@ -65,7 +82,7 @@ func HomeHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
-		err = tmpl.Execute(w, productViews)
+		err = tmpl.Execute(w, data)
 
 		if err != nil {
 			fmt.Println("Ошибка отображения страницы:", err)

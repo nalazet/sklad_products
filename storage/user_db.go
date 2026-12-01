@@ -17,3 +17,11 @@ func GetUserByUsername(db *gorm.DB, username string) (models.User, error) {
 
 	return user, err
 }
+
+func GetUserByID(db *gorm.DB, id models.UserID) (models.User, error) {
+	var user models.User
+
+	err := db.Where("id = ?", id).First(&user).Error
+
+	return user, err
+}
