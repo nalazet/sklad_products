@@ -99,3 +99,12 @@ button {
 button:hover {
     background-color: #1cac78;
 }
+
+td a {
+    color: #00a86b;
+    text-decoration: none;
+}
+
+td a:hover {
+    text-decoration: underline;
+}

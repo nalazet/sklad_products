@@ -32,6 +32,7 @@
             <input type="number" name="price" min="1" required>
 
             <label>Количество:</label>
+            <th>Действия</th>
             <input type="number" name="quantity" min="0" required>
 
             <label>ID категории:</label>
@@ -52,6 +53,7 @@
                 <th>Описание</th>
                 <th>Цена</th>
                 <th>Количество</th>
+                <th>Действия</th>
             </tr>
             {{range .}}
             <tr>
@@ -60,10 +62,13 @@
                 <td>{{.Description}}</td>
                 <td>{{.Price}} руб.</td>
                 <td>{{.Quantity}}</td> 
+                <td>
+                    <a href ="/admin/products/edit?id={{.ID}}">Редактировать</a>
+                </td>
             </tr>
             {{else}}
             <tr>
-             <td colspan="5">Продуктов пока нет</td>  
+             <td colspan="6">Продуктов пока нет</td>  
             </tr>
             {{end}}
         </table>

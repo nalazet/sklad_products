@@ -39,6 +39,7 @@ func main() {
 	http.HandleFunc("/", homeHandler(db))
 	http.HandleFunc("/admin", adminHandler(db))
 	http.HandleFunc("/admin/products/create", createProductHandler(db))
+	http.HandleFunc("/admin/products/edit", editProductHandler(db))
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -222,6 +223,91 @@ func createProductHandler(db *gorm.DB) http.HandlerFunc {
 
 		if err != nil {
 			http.Error(w, "Ошибка добавления продукта", http.StatusBadRequest)
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}
+
+func editProductHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.Atoi(r.URL.Query().Get("id"))
+
+		if err != nil || id <= 0 {
+			http.Error(w, "Некорректный ID продукта", http.StatusBadRequest)
+			return
+		}
+
+		product, err := storage.GetProductByID(db, id)
+
+		if err != nil {
+			http.Error(w, "Продукт не найден", http.StatusNotFound)
+			return
+		}
+
+		if r.Method == http.MethodGet {
+			tmpl, err := template.ParseFiles("templates/product_edit.html")
+
+			if err != nil {
+				http.Error(w, "Ошибка загрузки страницы", http.StatusInternalServerError)
+				return
+			}
+
+			err = tmpl.Execute(w, product)
+
+			if err != nil {
+				fmt.Println("Ошибка отображения страницы:", err)
+			}
+
+			return
+		}
+
+		if r.Method != http.MethodPost {
+			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
+		}
+
+		name := strings.TrimSpace(r.FormValue("name"))
+		description := r.FormValue("description")
+
+		price, err := strconv.Atoi(r.FormValue("price"))
+
+		if err != nil || price <= 0 {
+			http.Error(w, "Некорректная цена", http.StatusBadRequest)
+			return
+		}
+
+		quantity, err := strconv.Atoi(r.FormValue("quantity"))
+
+		if err != nil || quantity < 0 {
+			http.Error(w, "Некорректное количество", http.StatusBadRequest)
+			return
+		}
+
+		categoryID, err := strconv.Atoi(r.FormValue("category_id"))
+
+		if err != nil || categoryID <= 0 {
+			http.Error(w, "Некорректный ID категории", http.StatusBadRequest)
+			return
+		}
+
+		if name == "" {
+			http.Error(w, "Название не может быть пустым", http.StatusBadRequest)
+			return
+		}
+
+		product.Name = name
+		product.Description = description
+		product.Price = price
+		product.Quantity = quantity
+		product.CategoryID = categoryID
+		product.IsActive = r.FormValue("is_active") == "on"
+
+		err = storage.UpdateProductDB(db, product)
+
+		if err != nil {
+			http.Error(w, "Ошибка редактирования продукта", http.StatusBadRequest)
 			return
 		}
 
