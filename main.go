@@ -41,6 +41,7 @@ func main() {
 	http.HandleFunc("/admin/products/create", createProductHandler(db))
 	http.HandleFunc("/admin/products/edit", editProductHandler(db))
 	http.HandleFunc("/admin/products/delete", deleteProductHandler(db))
+	http.HandleFunc("/admin/categories/create", createCategoryHandler(db))
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
@@ -151,6 +152,11 @@ func homeHandler(db *gorm.DB) http.HandlerFunc {
 	}
 }
 
+type AdminView struct {
+	Products   []models.Product
+	Categories []models.Category
+}
+
 func adminHandler(db *gorm.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		products, err := storage.GetProducts(db)
@@ -160,6 +166,18 @@ func adminHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
+		categories, err := storage.GetCategories(db)
+
+		if err != nil {
+			http.Error(w, "Ошибка получения категорий", http.StatusInternalServerError)
+			return
+		}
+
+		data := AdminView{
+			Products:   products,
+			Categories: categories,
+		}
+
 		tmpl, err := template.ParseFiles("templates/admin.html")
 
 		if err != nil {
@@ -167,7 +185,7 @@ func adminHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
-		err = tmpl.Execute(w, products)
+		err = tmpl.Execute(w, data)
 
 		if err != nil {
 			fmt.Println("Ошибка отображения страницы:", err)
@@ -334,6 +352,37 @@ func deleteProductHandler(db *gorm.DB) http.HandlerFunc {
 
 		if err != nil {
 			http.Error(w, "Ошибка удаления продукта", http.StatusBadRequest)
+			return
+		}
+
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	}
+}
+
+func createCategoryHandler(db *gorm.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+			return
+		}
+
+		name := strings.TrimSpace(r.FormValue("name"))
+		description := r.FormValue("description")
+
+		if name == "" {
+			http.Error(w, "Название категории не может быть пустым", http.StatusBadRequest)
+			return
+		}
+
+		category := models.Category{
+			Name:        name,
+			Description: description,
+		}
+
+		err := storage.CreateCategory(db, &category)
+
+		if err != nil {
+			http.Error(w, "Ошибка добавления категории", http.StatusBadRequest)
 			return
 		}
 

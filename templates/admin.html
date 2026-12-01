@@ -54,7 +54,7 @@
                 <th>Количество</th>
                 <th>Действия</th>
             </tr>
-            {{range .}}
+            {{range .Products}}
             <tr>
                <td>{{.ID}}</td>
                 <td>{{.Name}}</td>
@@ -71,6 +71,39 @@
             {{else}}
             <tr>
              <td colspan="6">Продуктов пока нет</td>  
+            </tr>
+            {{end}}
+        </table>
+        <h2>Управление категориями</h2>
+
+        <h3>Добавление категории</h3>
+
+        <form action="/admin/categories/create" method="POST">
+            <label>Название категории:</label>
+            <input type="text" name="name" required>
+
+            <label>Описание:</label>
+            <input type="text" name="description">
+            
+            <button type="submit">Добавить категорию</button>
+        </form>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Описание</th>
+            </tr>
+
+            {{range .Categories}}
+            <tr>
+                <td>{{.ID}}</td>
+                <td>{{.Name}}</td>
+                <td>{{.Description}}></div></td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="3">Категорий пока нет</td>
             </tr>
             {{end}}
         </table>
