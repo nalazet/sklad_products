@@ -93,17 +93,22 @@
                 <th>ID</th>
                 <th>Название</th>
                 <th>Описание</th>
+                <th>Действия</th>
             </tr>
-
+            
             {{range .Categories}}
+            
             <tr>
                 <td>{{.ID}}</td>
                 <td>{{.Name}}</td>
-                <td>{{.Description}}></div></td>
+                <td>{{.Description}}</td>
+            <td>
+                <a href="/admin/categories/edit?id={{.ID}}">Редактировать</a>
+            </td>
             </tr>
             {{else}}
             <tr>
-                <td colspan="3">Категорий пока нет</td>
+                <td colspan="4">Категорий пока нет</td>
             </tr>
             {{end}}
         </table>

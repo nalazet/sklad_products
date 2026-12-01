@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование категории</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Склад продуктов</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/admin">Администратор</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Редактирование категории</h2>
+
+        <form action="/admin/categories/edit?id={{.ID}}" method="POST">
+            <label>Название категории:</label>
+            <input type="text" name="name" value="{{.Name}}" required>
+
+            <label>Описание:</label>
+            <input type="text" name="description" value="{{.Description}}">
+
+            <button type="submit">Сохранить изменения</button>
+        </form>
+
+        <a href="/admin">Вернуться назад</a>
+    </main>
+
+    <footer>
+        <p>Склад продуктов — 2026</p>
+    </footer>
+</body>
+</html>
