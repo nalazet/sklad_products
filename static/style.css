@@ -128,3 +128,22 @@ td a:hover {
 .delete-form button:hover {
     border: #184f35;
 }
+
+.logout-form {
+    display: inline;
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+.logout-form button {
+    background-color: transparent;
+    color: #123b29;
+    padding: 0;
+    margin: 0;
+    font-size: 16px;
+}
+
+.logout-form button:hover {
+    color: #ffffff;
+}

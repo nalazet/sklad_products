@@ -44,8 +44,10 @@ func main() {
 	http.HandleFunc("/admin/categories/delete", web.DeleteCategoryHandler(db))
 
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
+	http.HandleFunc("/logout", users.LogoutHandler)
 
 	http.HandleFunc("/products", func(w http.ResponseWriter, r *http.Request) {
 		products, err := storage.GetProducts(db)
