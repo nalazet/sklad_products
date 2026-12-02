@@ -22,6 +22,10 @@ func GetCategories(db *gorm.DB) ([]models.Category, error) {
 func GetCategoryByID(db *gorm.DB, id models.CategoryID) (models.Category, error) {
 	var category models.Category
 
+	if id <= 0 {
+		return category, errors.New("Некорректный ID категории")
+	}
+
 	err := db.First(&category, id).Error
 
 	return category, err

@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"errors"
 	"sklad_products/models"
 
 	"gorm.io/gorm"
@@ -26,6 +27,10 @@ func GetProducts(db *gorm.DB) ([]models.Product, error) {
 
 func GetProductByID(db *gorm.DB, id models.ProductID) (models.Product, error) {
 	var product models.Product
+
+	if id <= 0 {
+		return product, errors.New("Некорректный ID продукта")
+	}
 
 	err := db.First(&product, id).Error
 
@@ -56,15 +61,28 @@ func UpdateProductDB(db *gorm.DB, product models.Product) error {
 }
 
 func DeleteProductDB(db *gorm.DB, id models.ProductID) error {
-	result := db.Delete(&models.Product{}, id)
-
-	if result.Error != nil {
-		return result.Error
+	if id <= 0 {
+		return errors.New("Некорректный ID продукта")
 	}
 
-	if result.RowsAffected == 0 {
-		return gorm.ErrRecordNotFound
-	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		err := tx.Where("product_id = ?", id).
+			Delete(&models.CartItem{}).Error
 
-	return nil
+		if err != nil {
+			return err
+		}
+
+		result := tx.Delete(&models.Product{}, id)
+
+		if result.Error != nil {
+			return result.Error
+		}
+
+		if result.RowsAffected == 0 {
+			return errors.New("Продукт не найден")
+		}
+
+		return nil
+	})
 }
