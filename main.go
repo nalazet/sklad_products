@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"sklad_products/database"
+	"sklad_products/models"
 	"sklad_products/storage"
 	"sklad_products/users"
 	"sklad_products/web"
@@ -40,6 +41,11 @@ func main() {
 	}
 
 	fmt.Println("Таблицы успешно созданы")
+
+	fmt.Println("Информация о моделях:")
+
+	models.PrintStructInfo(models.Product{})
+	models.PrintStructInfo(models.Category{})
 
 	http.HandleFunc("/", web.HomeHandler(db))
 
