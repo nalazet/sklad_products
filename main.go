@@ -97,7 +97,8 @@ func main() {
 	fmt.Println("Сервер запущен: http://localhost:8080")
 
 	server := &http.Server{
-		Addr: "localhost:8080",
+		Addr:    "localhost:8080",
+		Handler: web.LoggingMiddleware(http.DefaultServeMux),
 	}
 
 	serverErrors := make(chan error, 1)
