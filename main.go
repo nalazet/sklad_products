@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"os"
 	"os/signal"
@@ -15,6 +17,9 @@ import (
 	"sklad_products/users"
 	"sklad_products/web"
 )
+
+//go:embed static
+var staticFiles embed.FS
 
 func main() {
 
@@ -53,7 +58,14 @@ func main() {
 	http.HandleFunc("/corzina/delete", web.DeleteCartItemHandler(db))
 	http.HandleFunc("/corzina/checkout", web.CheckoutHandler(db))
 
-	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	staticFS, err := fs.Sub(staticFiles, "static")
+
+	if err != nil {
+		fmt.Println("Ошибка загрузки статических файлов:", err)
+		return
+	}
+
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
 
 	http.HandleFunc("/register", users.RegisterHandler(db))
 	http.HandleFunc("/login", users.LoginHandler(db))
