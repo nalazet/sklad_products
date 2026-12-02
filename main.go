@@ -1,9 +1,14 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"os/signal"
+	"time"
 
 	"sklad_products/database"
 	"sklad_products/storage"
@@ -91,14 +96,42 @@ func main() {
 
 	fmt.Println("Сервер запущен: http://localhost:8080")
 
+	server := &http.Server{
+		Addr: "localhost:8080",
+	}
+
 	serverErrors := make(chan error, 1)
+
+	stop := make(chan os.Signal, 1)
+
+	signal.Notify(stop, os.Interrupt)
+	defer signal.Stop(stop)
+
 	go func() {
-		serverErrors <- http.ListenAndServe("localhost:8080", nil)
+		serverErrors <- server.ListenAndServe()
 	}()
 
-	err = <-serverErrors
+	select {
+	case err = <-serverErrors:
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			fmt.Println("Ошибка работы сервера:", err)
+		}
 
-	if err != nil {
-		fmt.Println("Ошибка работы сервера:", err)
+	case sig := <-stop:
+		fmt.Println("Получен сигнал операционной системы:", sig)
+		fmt.Println("Завершение работы сервера")
+
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+
+		err = server.Shutdown(ctx)
+
+		if err != nil {
+			fmt.Println("Ошибка завершения работы сервера:", err)
+			server.Close()
+			return
+		}
+
+		fmt.Println("Сервер успешно остановлен")
 	}
 }
