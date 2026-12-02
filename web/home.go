@@ -1,9 +1,11 @@
 package web
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"net/http"
+	"time"
 
 	"sklad_products/models"
 	"sklad_products/storage"
@@ -31,14 +33,19 @@ func HomeHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
-		products, err := storage.GetProducts(db)
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+
+		requestDB := db.WithContext(ctx)
+
+		products, err := storage.GetProducts(requestDB)
 
 		if err != nil {
 			http.Error(w, "Ошибка получения продуктов", http.StatusInternalServerError)
 			return
 		}
 
-		categories, err := storage.GetCategories(db)
+		categories, err := storage.GetCategories(requestDB)
 
 		if err != nil {
 			http.Error(w, "Ошибка получения категорий", http.StatusInternalServerError)
@@ -66,7 +73,7 @@ func HomeHandler(db *gorm.DB) http.HandlerFunc {
 			})
 		}
 
-		user, isLoggedIn := users.GetAuthUser(db, r)
+		user, isLoggedIn := users.GetAuthUser(requestDB, r)
 
 		data := HomeView{
 			Products:   productViews,

@@ -1,10 +1,12 @@
 package web
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"net/http"
 	"strconv"
+	"time"
 
 	"sklad_products/models"
 	"sklad_products/storage"
@@ -161,14 +163,19 @@ func CheckoutHandler(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
-		user, isLoggedIn := users.GetAuthUser(db, r)
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+
+		requestDB := db.WithContext(ctx)
+
+		user, isLoggedIn := users.GetAuthUser(requestDB, r)
 
 		if !isLoggedIn {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
 
-		err := storage.CheckoutCart(db, user.ID)
+		err := storage.CheckoutCart(requestDB, user.ID)
 		if err != nil {
 			fmt.Println("Ошибка оформления заказа:", err)
 			http.Error(w, "Не удалось оформить заказ. Проверьте наличие продуктов на складе.", http.StatusBadRequest)
