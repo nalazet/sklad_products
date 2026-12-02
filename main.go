@@ -91,9 +91,14 @@ func main() {
 
 	fmt.Println("Сервер запущен: http://localhost:8080")
 
-	err = http.ListenAndServe("localhost:8080", nil)
+	serverErrors := make(chan error, 1)
+	go func() {
+		serverErrors <- http.ListenAndServe("localhost:8080", nil)
+	}()
+
+	err = <-serverErrors
 
 	if err != nil {
-		fmt.Println("Ошибка запуска сервера:", err)
+		fmt.Println("Ошибка работы сервера:", err)
 	}
 }
